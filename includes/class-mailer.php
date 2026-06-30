@@ -6,7 +6,6 @@ class Cremini_Mailer {
         $coupon_code_percentage = $couponPercentage->get_code();
         $coupon_fixed_price_code = $couponFixedPrice->get_code();
 
-        $token = get_post_meta( $coupon_id, '_unsubscribe_token', true );
         $unsubscribe_url = $this->get_unsubscribe_url($coupon_id);
         
         $headers = [
@@ -31,18 +30,18 @@ class Cremini_Mailer {
 
         if (!file_exists($template_path)) {
             error_log('Nie znaleziono szablonu email: ' . $template_path);
-            return $this->get_new_coupon_html($coupon_code_percentage);
+            return $this->get_new_coupon_html($coupon_code_percentage, $coupon_fixed_price_code, $unsubscribe_url);
         }
 
         $template = file_get_contents($template_path);
         $html = str_replace('{{UNSUBSCRIBE_URL}}', $unsubscribe_url, $template);
-        $html = str_replace('{{COUPON_CODE_FIXED_PRICE}}', $coupon_fixed_price_code, $template);
-        return str_replace('{{COUPON_CODE_PERCENTAGE}}', $coupon_code_percentage, $html);
+        $html = str_replace('{{COUPON_CODE_FIXED_PRICE}}', $coupon_fixed_price_code, $html);
+        $html = str_replace('{{COUPON_CODE_PERCENTAGE}}', $coupon_code_percentage, $html);
+
+        return $html;
     }
 
-
-    private function get_new_coupon_html( $coupon_code ) {
-
+    private function get_new_coupon_html(string $coupon_code_percentage, string $coupon_fixed_price_code, string $unsubscribe_url): string {
         ob_start(); ?>
 
         <div style="max-width:620px;margin:0 auto;font-family:Arial,sans-serif;color:#000;">
@@ -58,28 +57,44 @@ class Cremini_Mailer {
                 </p>
 
                 <h2 style="color:#8C383C;font-size:24px;margin-top:5px;">
-                    Oto Twój kupon rabatowy
+                    Oto Twoje kupony rabatowe
                 </h2>
 
                 <p style="font-size:16px;line-height:1.6;">
-                    Skorzystaj z <strong>–10% rabatu</strong> na całe zamówienie:
+                    Skorzystaj z <strong>kuponu -10% rabatu</strong> na całe zamówienie:
                 </p>
 
                 <div style="margin:25px 0;">
                     <span style="display:inline-block;background:#fff4f5;padding:14px 28px;font-size:22px;
                                 font-weight:bold;letter-spacing:2px;border-radius:6px;border:2px dashed #8C383C;color:#8C383C;">
-                        <?= $coupon_code ?>
+                        <?= esc_html($coupon_code_percentage) ?>
+                    </span>
+                </div>
+
+                <p style="font-size:16px;line-height:1.6;">
+                    Oraz <strong>kupon stały 50 zł</strong>:
+                </p>
+
+                <div style="margin:25px 0;">
+                    <span style="display:inline-block;background:#fff4f5;padding:14px 28px;font-size:22px;
+                                font-weight:bold;letter-spacing:2px;border-radius:6px;border:2px dashed #8C383C;color:#8C383C;">
+                        <?= esc_html($coupon_fixed_price_code) ?>
                     </span>
                 </div>
 
                 <p style="font-size:15px;color:#333;margin-top:10px;">
-                    Kod jest ważny jednorazowo — miłych zakupów!
+                    Kupony są gotowe do użycia. Miłych zakupów!
                 </p>
 
                 <a href="https://cremini.com.pl" style="background:#8C383C;color:#fff;padding:12px 24px;
                 border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;margin-top:22px;">
                 Zrób zakupy teraz
                 </a>
+
+                <p style="font-size:12px;color:#666;text-align:center;margin-top:30px;line-height:1.5;">
+                    Jeśli nie chcesz otrzymywać więcej wiadomości,<br>
+                    <a href="<?= esc_url($unsubscribe_url) ?>" style="color:#8C383C;">Unsubscribe</a>
+                </p>
             </div>
         </div>
 
@@ -87,12 +102,9 @@ class Cremini_Mailer {
         return ob_get_clean();
     }
 
-
     private function get_unsubscribe_footer( $coupon_id ) {
-        // Link unsubscribe
         $url = $this->get_unsubscribe_url( $coupon_id );
 
-        // Zgodne z Gmail (List-Unsubscribe MUSI być w treści)
         return '
             <br><br>
             <hr style="margin-top:30px;border:0;border-top:1px solid #ddd;">
@@ -100,17 +112,15 @@ class Cremini_Mailer {
             <p style="font-size:12px;color:#666;text-align:center;margin-top:20px;line-height:1.5;">
                 Jeśli nie chcesz otrzymywać więcej wiadomości,
                 kliknij tutaj aby się wypisać:<br>
-                <a href="' . $url . '" style="color:#8C383C;">Unsubscribe</a>
+                <a href="' . esc_url($url) . '" style="color:#8C383C;">Unsubscribe</a>
             </p>
 
-            <!-- Gmail List-Unsubscribe -->
             <p style="font-size:0;opacity:0;height:0;">
-                List-Unsubscribe: <' . $url . '>
+                List-Unsubscribe: <' . esc_url($url) . '>
             </p>
         ';
     }
 
-    
     private function get_unsubscribe_url(int $coupon_id): string {
         $token = get_post_meta($coupon_id, '_unsubscribe_token', true);
 

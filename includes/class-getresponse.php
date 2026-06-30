@@ -35,7 +35,7 @@ class GetResponse_Api {
         } 
 
         foreach ($response as $contact) {
-            if ($contact['campaign']['campaignId'] === self::CAMPAIGN_ID) {
+            if (($contact['campaign']['campaignId'] ?? null) === self::CAMPAIGN_ID) {
                 return $contact['contactId'] ?? null;
             }
         }

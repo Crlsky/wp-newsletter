@@ -2,11 +2,11 @@
 
 class Wp_Coupon_Generator {
     
-    public function generate(string $email, string $type, int $amount, ?int $limit, int $minimalAmount = 0): WC_Coupon { 
+    public function generate(string $email, string $type, int $amount, ?int $limit, int $minimalAmount = 0, string $couponKey = ''): WC_Coupon { 
 
-        file_put_contents( __DIR__.'/generate_coupon_debug.log', date('Y-m-d H:i:s') . ' - ' . $email . PHP_EOL, FILE_APPEND );
+        file_put_contents( __DIR__.'/generate_coupon_debug.log', date('Y-m-d H:i:s') . ' - ' . $email . ' - ' . $couponKey . PHP_EOL, FILE_APPEND );
 
-        $existing = $this->find_coupon_by_email( $email, $type );
+        $existing = $this->find_coupon_by_email( $email, $couponKey );
 
         if (!is_null( $existing )) {
             return $existing;
@@ -23,7 +23,7 @@ class Wp_Coupon_Generator {
 
         ]);
 
-        update_post_meta( $coupon_id, '_generated_for_email_' . $type, $email );
+        update_post_meta( $coupon_id, '_generated_for_email_' . $couponKey, $email );
 
         $coupon = new WC_Coupon( $coupon_id );
 
@@ -38,14 +38,14 @@ class Wp_Coupon_Generator {
         return $coupon;
     }
 
-    private function find_coupon_by_email($email, $type) : ?WC_Coupon {
+    private function find_coupon_by_email($email, $couponKey) : ?WC_Coupon {
         $args = [
             'post_type'      => 'shop_coupon',
             'post_status'    => 'publish',
             'posts_per_page' => 1,
             'meta_query'     => [
                 [
-                    'key'   => '_generated_for_email_' . $type,
+                    'key'   => '_generated_for_email_' . $couponKey,
                     'value' => $email,
                 ]
             ]
