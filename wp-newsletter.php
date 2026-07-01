@@ -17,6 +17,9 @@ require_once __DIR__ . '/includes/class-wpn-logger.php';
 require_once __DIR__ . '/includes/class-getresponse.php';
 require_once __DIR__ . '/includes/class-coupon-generator.php';
 require_once __DIR__ . '/includes/class-mailer.php';
+require_once __DIR__ . '/includes/class-unsubscribe.php';
+
+new Wpn_Unsubscribe();
 
 add_action('wpforms_process_complete', 'wpnewsletter_handle_wpforms_submit', 10, 4);
 
