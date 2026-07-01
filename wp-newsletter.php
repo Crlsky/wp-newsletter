@@ -53,15 +53,13 @@ function wpnewsletter_handle_wpforms_submit($fields, $entry, $form_data, $entry_
         $generator = new Wc_Coupon_Generator($logger);
 
         $couponFixed = $generator->generate($email, 'fixed_cart', 50, 1, 0, 'fixed_50');
-        $couponPercent = $generator->generate($email, 'percent', 10, 0, 0, 'percent_10');
 
         $mailer = new Wpn_Mailer();
-        $mailer->send_coupon_email($email, $couponFixed, $couponPercent);
+        $mailer->send_coupon_email($email, $couponFixed);
 
         $logger->info('Wysłano kupony e-mail.', [
             'email' => $email,
             'coupon_fixed_id' => $couponFixed->get_id(),
-            'coupon_percent_id' => $couponPercent->get_id(),
         ]);
     } catch (Throwable $e) {
         $logger->error('Błąd generowania kuponów lub wysyłki maila.', [
