@@ -1,10 +1,9 @@
 <?php
 
 class Wpn_Mailer {
-    public function send_coupon_email(string $email, WC_Coupon $couponFixedPrice, WC_Coupon $couponPercent): void {
+    public function send_coupon_email(string $email, WC_Coupon $couponFixedPrice): void {
         $coupon_id = $couponFixedPrice->get_id();
         $coupon_fixed_price_code = $couponFixedPrice->get_code();
-        $coupon_percent_code = $couponPercent->get_code();
 
         $unsubscribe_url = $this->get_unsubscribe_url($coupon_id);
 
@@ -15,7 +14,7 @@ class Wpn_Mailer {
             'List-Unsubscribe-Post: List-Unsubscribe=One-Click'
         ];
 
-        $html = $this->get_new_coupon_html_from_file($coupon_fixed_price_code, $coupon_percent_code, $unsubscribe_url);
+        $html = $this->get_new_coupon_html_from_file($coupon_fixed_price_code, $unsubscribe_url);
 
         wp_mail(
             $email,
@@ -25,23 +24,22 @@ class Wpn_Mailer {
         );
     }
 
-    private function get_new_coupon_html_from_file(string $coupon_fixed_price_code, string $coupon_percent_code, string $unsubscribe_url): string {
+    private function get_new_coupon_html_from_file(string $coupon_fixed_price_code, string $unsubscribe_url): string {
         $template_path = __DIR__ . '/../templates/email_template.html';
 
         if (!file_exists($template_path)) {
             error_log('Nie znaleziono szablonu email: ' . $template_path);
-            return $this->get_new_coupon_html($coupon_fixed_price_code, $coupon_percent_code, $unsubscribe_url);
+            return $this->get_new_coupon_html($coupon_fixed_price_code, $unsubscribe_url);
         }
 
         $template = file_get_contents($template_path);
         $html = str_replace('{{UNSUBSCRIBE_URL}}', $unsubscribe_url, $template);
         $html = str_replace('{{COUPON_CODE}}', $coupon_fixed_price_code, $html);
-        $html = str_replace('{{COUPON_PERCENT_CODE}}', $coupon_percent_code, $html);
 
         return $html;
     }
 
-    private function get_new_coupon_html(string $coupon_fixed_price_code, string $coupon_percent_code, string $unsubscribe_url): string {
+    private function get_new_coupon_html(string $coupon_fixed_price_code, string $unsubscribe_url): string {
         ob_start(); ?>
 
         <div style="max-width:620px;margin:0 auto;font-family:Arial,sans-serif;color:#000;">
@@ -72,13 +70,6 @@ class Wpn_Mailer {
                     <span style="display:inline-block;background:#fff4f5;padding:14px 28px;font-size:22px;
                                 font-weight:bold;letter-spacing:2px;border-radius:6px;border:2px dashed #8C383C;color:#8C383C;">
                         <?= esc_html($coupon_fixed_price_code) ?>
-                    </span>
-                </div>
-
-                <div style="margin:25px 0;">
-                    <span style="display:inline-block;background:#fff4f5;padding:14px 28px;font-size:22px;
-                                font-weight:bold;letter-spacing:2px;border-radius:6px;border:2px dashed #8C383C;color:#8C383C;">
-                        <?= esc_html($coupon_percent_code) ?>
                     </span>
                 </div>
 
