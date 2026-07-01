@@ -1,9 +1,8 @@
 <?php
 
-class Cremini_Mailer {
-    public function send_coupon_email(string $email, WC_Coupon $couponPercentage, WC_Coupon $couponFixedPrice): void {
-        $coupon_id = $couponPercentage->get_id();
-        $coupon_code_percentage = $couponPercentage->get_code();
+class Wpn_Mailer {
+    public function send_coupon_email(string $email, WC_Coupon $couponFixedPrice): void {
+        $coupon_id = $couponFixedPrice->get_id();
         $coupon_fixed_price_code = $couponFixedPrice->get_code();
 
         $unsubscribe_url = $this->get_unsubscribe_url($coupon_id);
@@ -15,7 +14,7 @@ class Cremini_Mailer {
             'List-Unsubscribe-Post: List-Unsubscribe=One-Click'
         ];
 
-        $html = $this->get_new_coupon_html_from_file($coupon_code_percentage, $coupon_fixed_price_code, $unsubscribe_url);
+        $html = $this->get_new_coupon_html_from_file($coupon_fixed_price_code, $unsubscribe_url);
 
         wp_mail(
             $email,
@@ -25,7 +24,7 @@ class Cremini_Mailer {
         );    
     }
 
-    private function get_new_coupon_html_from_file(string $coupon_code_percentage, string $coupon_fixed_price_code, string $unsubscribe_url): string {
+    private function get_new_coupon_html_from_file(string $coupon_fixed_price_code, string $unsubscribe_url): string {
         $template_path = __DIR__ . '/../templates/email_template.html';
 
         if (!file_exists($template_path)) {
@@ -35,13 +34,12 @@ class Cremini_Mailer {
 
         $template = file_get_contents($template_path);
         $html = str_replace('{{UNSUBSCRIBE_URL}}', $unsubscribe_url, $template);
-        $html = str_replace('{{COUPON_CODE_FIXED_PRICE}}', $coupon_fixed_price_code, $html);
-        $html = str_replace('{{COUPON_CODE_PERCENTAGE}}', $coupon_code_percentage, $html);
+        $html = str_replace('{{COUPON_CODE}}', $coupon_fixed_price_code, $html);
 
         return $html;
     }
 
-    private function get_new_coupon_html(string $coupon_code_percentage, string $coupon_fixed_price_code, string $unsubscribe_url): string {
+    private function get_new_coupon_html(string $coupon_fixed_price_code, string $unsubscribe_url): string {
         ob_start(); ?>
 
         <div style="max-width:620px;margin:0 auto;font-family:Arial,sans-serif;color:#000;">
@@ -57,22 +55,15 @@ class Cremini_Mailer {
                 </p>
 
                 <h2 style="color:#8C383C;font-size:24px;margin-top:5px;">
-                    Oto Twoje kupony rabatowe
+                    Oto Twój kupon rabatowy
                 </h2>
 
                 <p style="font-size:16px;line-height:1.6;">
-                    Skorzystaj z <strong>kuponu -10% rabatu</strong> na całe zamówienie:
+                    Skorzystaj z <strong>kuponu -10% rabatu</strong>:
                 </p>
 
-                <div style="margin:25px 0;">
-                    <span style="display:inline-block;background:#fff4f5;padding:14px 28px;font-size:22px;
-                                font-weight:bold;letter-spacing:2px;border-radius:6px;border:2px dashed #8C383C;color:#8C383C;">
-                        <?= esc_html($coupon_code_percentage) ?>
-                    </span>
-                </div>
-
                 <p style="font-size:16px;line-height:1.6;">
-                    Oraz <strong>kupon stały 50 zł</strong>:
+                    Oraz <strong>-50 zł jednorazowo na zabieg</strong>:
                 </p>
 
                 <div style="margin:25px 0;">
@@ -83,13 +74,8 @@ class Cremini_Mailer {
                 </div>
 
                 <p style="font-size:15px;color:#333;margin-top:10px;">
-                    Kupony są gotowe do użycia. Miłych zakupów!
+                    Kupon jest gotowy do użycia!
                 </p>
-
-                <a href="https://cremini.com.pl" style="background:#8C383C;color:#fff;padding:12px 24px;
-                border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;margin-top:22px;">
-                Zrób zakupy teraz
-                </a>
 
                 <p style="font-size:12px;color:#666;text-align:center;margin-top:30px;line-height:1.5;">
                     Jeśli nie chcesz otrzymywać więcej wiadomości,<br>

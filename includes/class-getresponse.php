@@ -1,6 +1,6 @@
 <?php
 
-class GetResponse_Api {
+class Wpn_GetResponse_Api {
     private const CAMPAIGN_ID = '';
     private const API_KEY = '';
     private const API_URL = 'https://api.getresponse.com/v3/contacts';

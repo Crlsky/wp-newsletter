@@ -1,6 +1,6 @@
 <?php
 
-class Wp_Coupon_Generator {
+class Wc_Coupon_Generator {
     
     public function generate(string $email, string $type, int $amount, ?int $limit, int $minimalAmount = 0, string $couponKey = ''): WC_Coupon { 
 

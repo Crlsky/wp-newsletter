@@ -3,16 +3,15 @@
  * Plugin Name: WP Newsletter
  * Description: Integracja WPForms Lite z GetResponse i kuponami WooCommerce.
  * Version: 1.0.0
- * Author: Cremini
+ * Author: swieciochowski.pl
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WPNEWSLETTER_WPFORMS_FORM_ID', 0);
-define('WPNEWSLETTER_WPFORMS_EMAIL_FIELD_ID', 0);
-define('WPNEWSLETTER_WPFORMS_CHECKBOX_FIELD_ID', 0);
+define('WPNEWSLETTER_WPFORMS_FORM_ID', 981);
+define('WPNEWSLETTER_WPFORMS_EMAIL_FIELD_ID', 2);
 
 require_once __DIR__ . '/includes/class-getresponse.php';
 require_once __DIR__ . '/includes/class-coupon-generator.php';
@@ -28,32 +27,26 @@ function wpnewsletter_handle_wpforms_submit($fields, $entry, $form_data, $entry_
     }
 
     $email = wpnewsletter_get_field_value($fields, WPNEWSLETTER_WPFORMS_EMAIL_FIELD_ID);
-    $checkbox = wpnewsletter_get_field_value($fields, WPNEWSLETTER_WPFORMS_CHECKBOX_FIELD_ID);
 
     if (!is_string($email) || !is_email($email)) {
         error_log('WP Newsletter: nieprawidłowy email w formularzu ' . $form_id);
         return;
     }
 
-    if (empty($checkbox)) {
-        error_log('WP Newsletter: checkbox nie został zaznaczony dla emaila ' . $email);
-        return;
-    }
-
     try {
-        $getResponse = new GetResponse_Api();
+        $getResponse = new Wpn_GetResponse_Api();
         $getResponse->add_contact($email);
     } catch (Throwable $e) {
         error_log('WP Newsletter: błąd GetResponse dla ' . $email . ' - ' . $e->getMessage());
     }
 
     try {
-        $generator = new Wp_Coupon_Generator();
+        $generator = new Wc_Coupon_Generator();
 
         $couponFixed = $generator->generate($email, 'fixed_cart', 50, 1, 0, 'fixed_50');
         $couponPercent = $generator->generate($email, 'percent', 10, 0, 0, 'percent_10');
 
-        $mailer = new Cremini_Mailer();
+        $mailer = new Wpn_Mailer();
         $mailer->send_coupon_email($email, $couponPercent, $couponFixed);
     } catch (Throwable $e) {
         error_log('WP Newsletter: błąd generowania kuponów lub wysyłki maila dla ' . $email . ' - ' . $e->getMessage());
