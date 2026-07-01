@@ -1,6 +1,11 @@
 <?php
 
 class Wpn_Mailer {
+    public function __construct(
+        private Wpn_Logger $logger = new Wpn_Logger()
+    ) {
+    }
+
     public function send_coupon_email(string $email, WC_Coupon $couponFixedPrice): void {
         $coupon_id = $couponFixedPrice->get_id();
         $coupon_fixed_price_code = $couponFixedPrice->get_code();
@@ -16,19 +21,34 @@ class Wpn_Mailer {
 
         $html = $this->get_new_coupon_html_from_file($coupon_fixed_price_code, $unsubscribe_url);
 
-        wp_mail(
+        $sent = wp_mail(
             $email,
             'EmpiriaSpa - Dziekujemy za zaufanie!',
             $html,
             $headers
         );
+
+        if (!$sent) {
+            $this->logger->error('Nie udało się wysłać emaila.', [
+                'email' => $email,
+                'coupon_id' => $coupon_id,
+            ]);
+        } else {
+            $this->logger->info('Wysłano email z kuponem.', [
+                'email' => $email,
+                'coupon_id' => $coupon_id,
+            ]);
+        }
     }
 
     private function get_new_coupon_html_from_file(string $coupon_fixed_price_code, string $unsubscribe_url): string {
         $template_path = __DIR__ . '/../templates/email_template.html';
 
         if (!file_exists($template_path)) {
-            error_log('Nie znaleziono szablonu email: ' . $template_path);
+            $this->logger->warning('Nie znaleziono szablonu email.', [
+                'template_path' => $template_path,
+            ]);
+
             return $this->get_new_coupon_html($coupon_fixed_price_code, $unsubscribe_url);
         }
 
