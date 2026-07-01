@@ -23,15 +23,19 @@ class Wpn_Unsubscribe {
     }
 
     public function handle(): void {
-        if (intval(get_query_var('unsubscribe_coupon')) !== 1) return;
+        if (intval(get_query_var('unsubscribe_coupon')) !== 1) {
+            return;
+        }
 
         if (!class_exists('WC_Coupon')) {
             $this->render_page('Błąd systemu', 'WooCommerce jest nieaktywny.');
+            return;
         }
 
         $token = sanitize_text_field($_GET['token'] ?? '');
         if (!$token) {
             $this->render_page('Brak tokenu', 'Nie otrzymano żadnego tokenu wypisu.');
+            return;
         }
 
         $query = new WP_Query([
@@ -46,9 +50,10 @@ class Wpn_Unsubscribe {
 
         if (empty($query->posts)) {
             $this->render_page('Nie znaleziono', 'Nie odnaleziono kuponu powiązanego z tym linkiem.');
+            return;
         }
 
-        $coupon_id = $query->posts[0];
+        $coupon_id = (int) $query->posts[0];
 
         $email = get_post_meta($coupon_id, '_generated_for_email', true);
         if ($email) {
@@ -58,7 +63,8 @@ class Wpn_Unsubscribe {
             delete_post_meta($coupon_id, '_unsubscribe_token');
             delete_post_meta($coupon_id, '_generated_for_email');
 
-            $this->render_page('Wypisano pomyślnie', 'Twój adres e-mail został usunięty z listy subskrybentów, a powiązany kupon dezaktywowany.');
+            $this->render_page('Wypisano pomyślnie', 'Twój adres e-mail został usunięty z listy subskrybentów, a powiązany kupon dezaktywowano.');
+            return;
         }
 
         $this->render_page('Błąd', 'Nie można było znaleźć adresu e-mail powiązanego z tym kuponem.');
