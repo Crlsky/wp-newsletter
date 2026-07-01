@@ -15,12 +15,18 @@ class Wpn_GetResponse_Api {
             'email' => $email,
         ]);
 
-        $this->send_request('POST', '', [
+        $result = $this->send_request('POST', '', [
             'campaign' => [
                 'campaignId' => self::CAMPAIGN_ID,
             ],
             'email' => $email,
         ]);
+
+        if ($result === false) {
+            $this->logger->error('Nie udało się dodać kontaktu do GetResponse.', [
+                'email' => $email,
+            ]);
+        }
     }
 
     public function remove_contact(string $email): void {
@@ -37,11 +43,25 @@ class Wpn_GetResponse_Api {
             return;
         }
 
-        $this->send_request('DELETE', '/' . $contactId);
+        $result = $this->send_request('DELETE', '/' . $contactId);
+
+        if ($result === false) {
+            $this->logger->error('Nie udało się usunąć kontaktu z GetResponse.', [
+                'email' => $email,
+                'contact_id' => $contactId,
+            ]);
+        }
     }
 
     public function get_contact_id_by_email(string $email): ?string {
         $response = $this->send_request('GET', '?query[email]=' . urlencode($email));
+
+        if ($response === false) {
+            $this->logger->error('Błąd podczas wyszukiwania kontaktu w GetResponse.', [
+                'email' => $email,
+            ]);
+            return null;
+        }
 
         if (empty($response) || !is_array($response)) {
             $this->logger->debug('Brak odpowiedzi przy wyszukiwaniu kontaktu.', [
@@ -95,10 +115,33 @@ class Wpn_GetResponse_Api {
             'status_code' => $statusCode,
         ]);
 
-        if ($statusCode >= 200 && $statusCode < 300 && !empty($response)) {
-            return json_decode($response, true);
+        if ($statusCode < 200 || $statusCode >= 300) {
+            $this->logger->error('GetResponse zwróciło błąd HTTP.', [
+                'method' => $method,
+                'endpoint' => $endpoint,
+                'status_code' => $statusCode,
+                'response' => $response,
+            ]);
+            return false;
         }
 
-        return true;
+        if ($response === '' || $response === false || $response === null) {
+            return [];
+        }
+
+        $decoded = json_decode($response, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $this->logger->error('Nie udało się zdekodować odpowiedzi JSON z GetResponse.', [
+                'method' => $method,
+                'endpoint' => $endpoint,
+                'status_code' => $statusCode,
+                'json_error' => json_last_error_msg(),
+                'response' => $response,
+            ]);
+            return false;
+        }
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

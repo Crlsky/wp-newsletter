@@ -62,6 +62,7 @@ class Wpn_Unsubscribe {
             wp_update_post(['ID' => $coupon_id, 'post_status' => 'draft']);
             delete_post_meta($coupon_id, '_unsubscribe_token');
             delete_post_meta($coupon_id, '_generated_for_email');
+            delete_post_meta($coupon_id, '_generated_for_email_fixed_50');
 
             $this->render_page('Wypisano pomyślnie', 'Twój adres e-mail został usunięty z listy subskrybentów, a powiązany kupon dezaktywowano.');
             return;

@@ -45,6 +45,7 @@ function wpnewsletter_handle_wpforms_submit($fields, $entry, $form_data, $entry_
     } catch (Throwable $e) {
         $logger->error('Błąd GetResponse podczas dodawania kontaktu.', [
             'email' => $email,
+            'form_id' => $form_id,
             'error' => $e->getMessage(),
         ]);
     }
@@ -52,18 +53,20 @@ function wpnewsletter_handle_wpforms_submit($fields, $entry, $form_data, $entry_
     try {
         $generator = new Wc_Coupon_Generator($logger);
 
-        $couponFixed = $generator->generate($email, 'fixed_cart', 50, 1, 0, 'fixed_50');
+        $couponDiscount = $generator->generate($email, 'percent', 50, 1, 0, 'newsletter_50');
 
         $mailer = new Wpn_Mailer();
-        $mailer->send_coupon_email($email, $couponFixed);
+        $mailer->send_coupon_email($email, $couponDiscount);
 
-        $logger->info('Wysłano kupony e-mail.', [
+        $logger->info('Wysłano kupon e-mail.', [
             'email' => $email,
-            'coupon_fixed_id' => $couponFixed->get_id(),
+            'form_id' => $form_id,
+            'coupon_id' => $couponDiscount->get_id(),
         ]);
     } catch (Throwable $e) {
-        $logger->error('Błąd generowania kuponów lub wysyłki maila.', [
+        $logger->error('Błąd generowania kuponu lub wysyłki maila.', [
             'email' => $email,
+            'form_id' => $form_id,
             'error' => $e->getMessage(),
         ]);
     }

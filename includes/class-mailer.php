@@ -23,7 +23,7 @@ class Wpn_Mailer {
 
         $sent = wp_mail(
             $email,
-            'EmpiriaSpa - Dziekujemy za zaufanie!',
+            'EmpiriaSpa - Dziękujemy za zapis!',
             $html,
             $headers
         );
@@ -79,11 +79,7 @@ class Wpn_Mailer {
                 </h2>
 
                 <p style="font-size:16px;line-height:1.6;">
-                    Skorzystaj z <strong>kuponu -10% rabatu</strong>:
-                </p>
-
-                <p style="font-size:16px;line-height:1.6;">
-                    Oraz <strong>-50 zł jednorazowo na zabieg</strong>:
+                    Otrzymujesz jednorazowy kupon rabatowy:
                 </p>
 
                 <div style="margin:25px 0;">

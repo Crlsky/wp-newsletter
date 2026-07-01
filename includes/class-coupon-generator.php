@@ -40,7 +40,48 @@ class Wc_Coupon_Generator {
             'post_status' => 'publish',
         ]);
 
-        update_post_meta($coupon_id, '_generated_for_email_' . $couponKey, $email);
+        if (is_wp_error($coupon_id)) {
+            $this->logger->error('Nie udało się utworzyć kuponu: wp_insert_post zwróciło błąd.', [
+                'email' => $email,
+                'coupon_key' => $couponKey,
+                'error' => $coupon_id->get_error_message(),
+                'error_data' => $coupon_id->get_error_data(),
+            ]);
+
+            throw new RuntimeException('Nie udało się utworzyć kuponu.');
+        }
+
+        if (!is_int($coupon_id) || $coupon_id <= 0) {
+            $this->logger->error('Nie udało się utworzyć kuponu: nieprawidłowe ID zwrócone przez wp_insert_post.', [
+                'email' => $email,
+                'coupon_key' => $couponKey,
+                'coupon_id' => $coupon_id,
+            ]);
+
+            throw new RuntimeException('Nie udało się utworzyć kuponu: otrzymano nieprawidłowe ID posta.');
+        }
+
+        $meta_updated = update_post_meta($coupon_id, '_generated_for_email_' . $couponKey, $email);
+        if ($meta_updated === false) {
+            $this->logger->error('Nie udało się zapisać meta `_generated_for_email_...` dla kuponu.', [
+                'email' => $email,
+                'coupon_key' => $couponKey,
+                'coupon_id' => $coupon_id,
+            ]);
+
+            throw new RuntimeException('Nie udało się zapisać danych kuponu.');
+        }
+
+        $shared_meta_updated = update_post_meta($coupon_id, '_generated_for_email', $email);
+        if ($shared_meta_updated === false) {
+            $this->logger->error('Nie udało się zapisać wspólnego meta `_generated_for_email` dla kuponu.', [
+                'email' => $email,
+                'coupon_key' => $couponKey,
+                'coupon_id' => $coupon_id,
+            ]);
+
+            throw new RuntimeException('Nie udało się zapisać danych kuponu.');
+        }
 
         $coupon = new WC_Coupon($coupon_id);
 
